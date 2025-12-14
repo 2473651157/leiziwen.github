@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hacker Resume · Vanilla Web</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/resume.css">
+</head>
+<body>
+  <div class="scanline"></div>
+  <main class="shell">
+    <header class="hero">
+      <div>
+        <p class="tag">resume // vanilla web</p>
+        <h1 id="alias">zeroDay</h1>
+        <p class="role" id="role">Offensive Security Engineer</p>
+      </div>
+      <div class="meta">
+        <div class="row">
+          <span class="label">location</span>
+          <span id="location"></span>
+        </div>
+        <div class="row">
+          <span class="label">contact</span>
+          <span id="contact"></span>
+        </div>
+        <div class="row">
+          <span class="label">status</span>
+          <span id="status">online // ready</span>
+        </div>
+        <button id="regen" type="button">regenerate persona</button>
+      </div>
+    </header>
+
+    <section class="grid">
+      <article class="panel wide">
+        <h2>// profile</h2>
+        <p id="summary"></p>
+      </article>
+      <article class="panel">
+        <h2>// skills</h2>
+        <ul class="list" id="skills"></ul>
+      </article>
+      <article class="panel">
+        <h2>// tools</h2>
+        <ul class="list" id="tools"></ul>
+      </article>
+      <article class="panel">
+        <h2>// certs</h2>
+        <ul class="list" id="certs"></ul>
+      </article>
+      <article class="panel">
+        <h2>// comms</h2>
+        <ul class="list" id="links"></ul>
+      </article>
+    </section>
+
+    <section class="panel timeline">
+      <div class="title">
+        <h2>// ops history</h2>
+        <p>recent deployments & missions</p>
+      </div>
+      <div id="experience" class="timeline-rows"></div>
+    </section>
+
+    <section class="panel projects">
+      <div class="title">
+        <h2>// field projects</h2>
+        <p>selected missions & prototypes</p>
+      </div>
+      <div class="cards" id="projects"></div>
+    </section>
+
+    <section class="panel feed">
+      <div class="title">
+        <h2>// intel feed</h2>
+        <p>live system logs</p>
+      </div>
+      <ul id="feed"></ul>
+    </section>
+  </main>
+
+  <script src="js/resume.js" defer></script>
+</body>
+</html>
+

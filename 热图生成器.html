@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>热图在线生成器</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
+    <link rel="stylesheet" href="heatmap.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔥 热图在线生成器</h1>
+            <p>基因表达、相关性分析可视化工具 - 支持Excel粘贴、在线编辑、导出高质量图片</p>
+        </div>
+        <div class="content">
+            <div class="sidebar">
+                <div class="section">
+                    <h3>📊 数据输入</h3>
+
+                    <div class="tabs">
+                        <button class="tab active" onclick="switchTab('excel')">📋 Excel表格</button>
+                        <button class="tab" onclick="switchTab('text')">📝 文本模式</button>
+                    </div>
+
+                    <div id="excelTab" class="tab-content active">
+                        <div class="paste-hint">
+                            💡 <strong>使用方法：</strong><br>
+                            1. 从Excel复制数据（含行列名）<br>
+                            2. 点击下方表格第一个单元格<br>
+                            3. 按 Ctrl+V (或 Cmd+V) 粘贴<br>
+                            4. 或直接在表格中输入数据
+                        </div>
+                        <div class="table-wrapper">
+                            <table id="excelTable">
+                                <thead>
+                                    <tr id="excelTableHeader">
+                                        <th>Gene</th>
+                                        <th>Sample1</th>
+                                        <th>Sample2</th>
+                                        <th>Sample3</th>
+                                        <th>Sample4</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="excelTableBody">
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="btn-group">
+                            <button onclick="addRow()">➕ 添加行</button>
+                            <button onclick="addColumn()">➕ 添加列</button>
+                            <button onclick="clearTable()">🗑️ 清空表格</button>
+                            <button onclick="generateRandomData()">🎲 随机数据</button>
+                        </div>
+                    </div>
+
+                    <div id="textTab" class="tab-content">
+                        <div class="example-data">
+                            示例格式（CSV）：<br>
+                            Gene,Sample1,Sample2,Sample3<br>
+                            Gene1,2.5,3.2,1.8<br>
+                            Gene2,1.2,2.1,2.8
+                        </div>
+                        <div class="input-group">
+                            <label>粘贴数据（CSV格式）：</label>
+                            <textarea id="dataInput" placeholder="Gene,Sample1,Sample2,Sample3&#10;Gene1,2.5,3.2,1.8&#10;Gene2,1.2,2.1,2.8"></textarea>
+                        </div>
+                        <div class="file-input-wrapper">
+                            <input type="file" id="fileInput" accept=".csv,.txt">
+                            <label for="fileInput" class="file-input-label">📁 导入CSV文件</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h3>🎨 配色方案</h3>
+                    <div class="color-scheme-selector">
+                        <div class="color-scheme-option active" onclick="selectColorScheme('redblue')">
+                            <div class="color-preview" style="background: linear-gradient(to right, #0000ff, #ffffff, #ff0000);"></div>
+                            <span>蓝-白-红</span>
+                        </div>
+                        <div class="color-scheme-option" onclick="selectColorScheme('greenred')">
+                            <div class="color-preview" style="background: linear-gradient(to right, #00ff00, #000000, #ff0000);"></div>
+                            <span>绿-黑-红</span>
+                        </div>
+                        <div class="color-scheme-option" onclick="selectColorScheme('viridis')">
+                            <div class="color-preview" style="background: linear-gradient(to right, #440154, #31688e, #35b779, #fde724);"></div>
+                            <span>Viridis</span>
+                        </div>
+                        <div class="color-scheme-option" onclick="selectColorScheme('yellowblue')">
+                            <div class="color-preview" style="background: linear-gradient(to right, #ffff00, #ffffff, #0000ff);"></div>
+                            <span>黄-白-蓝</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h3>⚙️ 图表设置</h3>
+                    <div class="input-group">
+                        <label>图表标题：</label>
+                        <input type="text" id="plotTitle" value="Gene Expression Heatmap">
+                    </div>
+                    <div class="input-group">
+                        <label>单元格大小（像素）：</label>
+                        <input type="range" id="cellSize" min="15" max="60" value="30" step="5">
+                        <span id="cellSizeValue">30</span>
+                    </div>
+                    <div class="input-group">
+                        <label>字体大小：</label>
+                        <input type="range" id="fontSize" min="8" max="16" value="11" step="1">
+                        <span id="fontSizeValue">11</span>
+                    </div>
+                    <div class="input-group">
+                        <label>
+                            <input type="checkbox" id="showValues"> 显示数值
+                        </label>
+                    </div>
+                    <div class="input-group">
+                        <label>
+                            <input type="checkbox" id="showGrid" checked> 显示网格线
+                        </label>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h3>💾 导出选项</h3>
+                    <div class="btn-group">
+                        <button onclick="generatePlot()">🔄 生成热图</button>
+                        <button onclick="exportPNG()" class="secondary">📷 导出PNG</button>
+                        <button onclick="exportSVG()">📄 导出SVG</button>
+                        <button onclick="exportCSV()">📑 导出CSV</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="preview-area">
+                <div id="heatmapPlot">
+                    <div class="plot-title">请输入数据并点击"生成热图"</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="heatmap.js"></script>
+</body>
+</html>
